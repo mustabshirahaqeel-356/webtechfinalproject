@@ -2,19 +2,23 @@
 const API = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 async function request(path, options = {}) {
-  const res = await fetch(API + path, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
+  let res;
+  try {
+    res = await fetch(API + path, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch {
+    throw new Error("Cannot reach the server. Please try again.");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || "Something went wrong");
   return data;
 }
 
-// TODO: rename "items" to your topic. Same 4 functions, new path.
-export const getItems = () => request("/api/items");
-export const createItem = (item) =>
-  request("/api/items", { method: "POST", body: JSON.stringify(item) });
-export const updateItem = (id, changes) =>
-  request("/api/items/" + id, { method: "PATCH", body: JSON.stringify(changes) });
-export const deleteItem = (id) => request("/api/items/" + id, { method: "DELETE" });
+export const getTasks = () => request("/api/tasks");
+export const createTask = (task) =>
+  request("/api/tasks", { method: "POST", body: JSON.stringify(task) });
+export const updateTask = (id, changes) =>
+  request("/api/tasks/" + id, { method: "PATCH", body: JSON.stringify(changes) });
+export const deleteTask = (id) => request("/api/tasks/" + id, { method: "DELETE" });
